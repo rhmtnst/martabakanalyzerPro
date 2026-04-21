@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martabak Analyzer Pro | Analisis Topping Cerdas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="floating-bg">
+        <div class="floating-shape shape-1">🥞</div>
+        <div class="floating-shape shape-2">🍫</div>
+        <div class="floating-shape shape-3">🧀</div>
+        <div class="floating-shape shape-4">🥜</div>
+        <div class="floating-shape shape-5">🥛</div>
+    </div>
+
+    <nav class="navbar glass">
+        <div class="logo">
+            <div class="logo-icon bounce">🥞</div>
+            <div class="logo-text">Martabak<span>Analyzer</span></div>
+            <div class="logo-badge">✨ PRO</div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="active"><i class="fas fa-home"></i> Beranda</a>
+            <a href="analyzer.html"><i class="fas fa-chart-line"></i> Analyzer</a>
+            <a href="tentang.html"><i class="fas fa-info-circle"></i> Tentang</a>
+        </div>
+        <div class="nav-right">
+            <button id="darkModeToggle" class="dark-btn"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero glass fade-up">
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <span>✨</span> Integral Lipat untuk Martabak Manis <span>✨</span>
+                </div>
+                <h1 class="glow-text">Analisis Distribusi<br><span class="gradient-text">Topping Martabak</span></h1>
+                <p class="hero-desc">Hitung massa, pusat massa, dan sebaran topping dengan integral lipat numerik. <br>Akurasi tinggi, real-time, dan mudah digunakan.</p>
+                <div class="hero-buttons">
+                    <a href="analyzer.html" class="btn-primary pulse">
+                        <i class="fas fa-arrow-right"></i> Mulai Analisis
+                    </a>
+                    <a href="#cara-kerja" class="btn-outline">
+                        <i class="fas fa-play"></i> Lihat Cara Kerja
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><i class="fas fa-chart-line"></i> <span>Integral Lipat</span></div>
+                    <div class="stat"><i class="fas fa-cube"></i> <span>Visual 3D</span></div>
+                    <div class="stat"><i class="fas fa-robot"></i> <span>AI Detection</span></div>
+                    <div class="stat"><i class="fas fa-camera"></i> <span>Camera Ready</span></div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="martabak-hero">
+                    <div class="martabak-3d-icon">🥞</div>
+                    <div class="floating-topping t1">🍫</div>
+                    <div class="floating-topping t2">🧀</div>
+                    <div class="floating-topping t3">🥜</div>
+                    <div class="floating-topping t4">🥛</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="formula-card glass fade-up" id="cara-kerja">
+            <div class="formula-icon">📐</div>
+            <h3>Rumus Integral Lipat</h3>
+            <p class="formula-desc">Massa = ∬ ρ(r,θ) dA &nbsp;&nbsp;|&nbsp;&nbsp; Pusat Massa (x̄, ȳ) = (∬ x·ρ dA / M, ∬ y·ρ dA / M)</p>
+            <div class="formula-code">
+                <code>M = ∫∫ ρ(r,θ) r dr dθ</code>
+            </div>
+            <div class="formula-tags">
+                <span class="tag">Metode Simpson 1/3</span>
+                <span class="tag">Grid 200×200</span>
+                <span class="tag">Error &lt; 0,15%</span>
+            </div>
+        </div>
+
+        <div class="steps fade-up">
+            <h2 class="section-title"><i class="fas fa-magic"></i> Bagaimana Cara Kerjanya?</h2>
+            <div class="step-grid">
+                <div class="step-card glass">
+                    <div class="step-number pulse">1</div>
+                    <div class="step-icon">📏</div>
+                    <h4>Masukkan Parameter</h4>
+                    <p>Jari-jari, densitas, pola ketebalan</p>
+                    <div class="step-hover">✨</div>
+                </div>
+                <div class="step-card glass">
+                    <div class="step-number pulse">2</div>
+                    <div class="step-icon">🍫</div>
+                    <h4>Atur Topping</h4>
+                    <p>Densitas, pola distribusi, luas</p>
+                    <div class="step-hover">✨</div>
+                </div>
+                <div class="step-card glass">
+                    <div class="step-number pulse">3</div>
+                    <div class="step-icon">🧮</div>
+                    <h4>Hitung Integral</h4>
+                    <p>Sistem hitung massa & pusat massa</p>
+                    <div class="step-hover">✨</div>
+                </div>
+                <div class="step-card glass">
+                    <div class="step-number pulse">4</div>
+                    <div class="step-icon">🎨</div>
+                    <h4>Lihat Hasil</h4>
+                    <p>Data + visualisasi 3D & heatmap</p>
+                    <div class="step-hover">✨</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features fade-up">
+            <h2 class="section-title"><i class="fas fa-star"></i> Fitur Unggulan</h2>
+            <div class="feature-grid">
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-cube"></i></div>
+                    <h4>Visualisasi 3D</h4>
+                    <p>Interaktif, drag & zoom</p>
+                    <div class="feature-glow"></div>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h4>Heatmap</h4>
+                    <p>Distribusi ketebalan</p>
+                    <div class="feature-glow"></div>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <h4>AI Deteksi Topping</h4>
+                    <p>Upload foto, AI tentukan topping</p>
+                    <div class="feature-glow"></div>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-camera"></i></div>
+                    <h4>Deteksi Kamera</h4>
+                    <p>Ukur jari-jari dari foto</p>
+                    <div class="feature-glow"></div>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-qrcode"></i></div>
+                    <h4>QR Code</h4>
+                    <p>Bagikan hasil analisis</p>
+                    <div class="feature-glow"></div>
+                </div>
+                <div class="feature-card glass">
+                    <div class="feature-icon"><i class="fas fa-file-pdf"></i></div>
+                    <h4>Export PDF</h4>
+                    <p>Simpan laporan</p>
+                    <div class="feature-glow"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>© 2026 Martabak Analyzer Pro | Analisis Distribusi Topping & Pusat Massa Menggunakan Integral Lipat</p>
+            <div class="footer-icons">
+                <i class="fas fa-chart-line"></i>
+                <i class="fas fa-cube"></i>
+                <i class="fas fa-robot"></i>
+                <i class="fas fa-heart"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+    <script>
+        // Dark Mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            darkModeToggle.innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        });
+
+        // ============ SMOOTH SCROLL & SCROLL ANIMATIONS ============
+        // Inisialisasi Lenis untuk smooth scrolling
+        let lenis;
+        if (typeof Lenis !== 'undefined') {
+            lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+            });
+
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+        }
+
+        // Setup Intersection Observer untuk animasi scroll
+        const observerOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    if (entry.target.classList.contains('step-grid') || entry.target.classList.contains('feature-grid')) {
+                        const children = entry.target.querySelectorAll('.step-card, .feature-card');
+                        children.forEach((child, index) => {
+                            setTimeout(() => { child.classList.add('visible'); }, index * 100);
+                        });
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observasi elemen
+        document.querySelectorAll('.fade-up, .step-grid, .feature-grid').forEach(el => observer.observe(el));
+        
+        // Setup awal untuk cards
+        document.querySelectorAll('.step-card, .feature-card').forEach(child => {
+            child.style.opacity = '0';
+            child.style.transform = 'translateY(30px)';
+            child.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        });
+    </script>
+</body>
+</html>

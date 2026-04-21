@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Martabak Analyzer | Kalkulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+    <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady();"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Analyzer specific styles */
+        .analyzer-container {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Collapsible Section */
+        .param-section {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        body.dark-mode .param-section {
+            background: rgba(30,30,50,0.95);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            background: rgba(243,156,18,0.1);
+            transition: all 0.3s;
+        }
+        
+        .section-header:hover {
+            background: rgba(243,156,18,0.2);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .section-title i {
+            font-size: 1.2rem;
+            color: #F39C12;
+        }
+        
+        .section-toggle {
+            font-size: 1rem;
+            color: #F39C12;
+            transition: transform 0.3s;
+        }
+        
+        .section-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .section-content {
+            padding: 1.2rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        body.dark-mode .section-content {
+            border-top-color: rgba(255,255,255,0.05);
+        }
+        
+        /* Grid 2 kolom untuk input */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .input-group {
+            margin-bottom: 0;
+        }
+        
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 0.4rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #8B4513;
+        }
+        
+        body.dark-mode .input-group label {
+            color: #ddd;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        body.dark-mode .input-group input, body.dark-mode .input-group select {
+            background: #2a2a3e;
+            border-color: #444;
+            color: white;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #F39C12;
+            box-shadow: 0 0 0 3px rgba(243,156,18,0.1);
+        }
+        
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .range-wrapper input {
+            flex: 1;
+        }
+        
+        .range-wrapper span {
+            background: linear-gradient(135deg, #F39C12, #E67E22);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.7rem;
+            min-width: 45px;
+            text-align: center;
+        }
+        
+        .small-note {
+            font-size: 0.6rem;
+            color: #888;
+            margin-top: 0.2rem;
+        }
+        
+        /* Button Group */
+        .action-buttons-group {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+        
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #F39C12, #E67E22);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(243,156,18,0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(0,0,0,0.05);
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #F39C12;
+            color: white;
+            border-color: #F39C12;
+        }
+        
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(135deg, rgba(243,156,18,0.1), rgba(230,126,34,0.05));
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-top: 1rem;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+        
+        .result-item {
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 12px;
+        }
+        
+        body.dark-mode .result-item {
+            background: rgba(0,0,0,0.2);
+        }
+        
+        .result-item .label {
+            font-size: 0.65rem;
+            color: #888;
+            display: block;
+        }
+        
+        .result-item .value {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #F39C12;
+        }
+        
+        .result-item.highlight {
+            background: linear-gradient(135deg, #F39C12, #E67E22);
+        }
+        
+        .result-item.highlight .label,
+        .result-item.highlight .value {
+            color: white;
+        }
+        
+        /* Right Column */
+        .right-col .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        
+        body.dark-mode .right-col .card {
+            background: rgba(30,30,50,0.95);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #F39C12;
+        }
+        
+        .card-header i {
+            font-size: 1.2rem;
+            color: #F39C12;
+        }
+        
+        .card-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        #threeCanvas {
+            width: 100%;
+            height: 300px;
+            background: #1a1a2e;
+            border-radius: 16px;
+            cursor: grab;
+        }
+        
+        #heatmapCanvas {
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            display: block;
+            background: rgba(0,0,0,0.05);
+            border-radius: 16px;
+        }
+        
+        .heatmap-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #F39C12;
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-area i {
+            font-size: 1.5rem;
+            color: #F39C12;
+        }
+        
+        #previewImage img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            max-height: 80px;
+            object-fit: cover;
+        }
+        
+        .action-icons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+        
+        .action-icons button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.7rem;
+            transition: all 0.3s;
+        }
+        
+        .action-icons button:nth-child(1) { background: #e74c3c; color: white; }
+        .action-icons button:nth-child(2) { background: #3498db; color: white; }
+        .action-icons button:hover { transform: translateY(-2px); }
+        
+        .btn-topping {
+            width: 100%;
+            padding: 0.6rem;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0.5rem 0;
+        }
+        
+        .btn-clear {
+            width: 100%;
+            padding: 0.5rem;
+            background: rgba(231,76,60,0.1);
+            border: 1px solid #e74c3c;
+            border-radius: 12px;
+            color: #e74c3c;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        
+        #leaderboardList {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        #leaderboardList table {
+            width: 100%;
+            font-size: 0.7rem;
+        }
+        
+        #leaderboardList th {
+            background: linear-gradient(135deg, #F39C12, #E67E22);
+            padding: 6px;
+            border-radius: 8px;
+            color: white;
+        }
+        
+        @media (max-width: 1000px) {
+            .analyzer-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-btn {
+            padding: 0.3rem 1rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            background: rgba(0,0,0,0.05);
+            border: 1px solid #ddd;
+            border-radius: 20px;
+        }
+        
+        .visual-hint {
+            text-align: center;
+            font-size: 0.65rem;
+            margin-top: 0.5rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bg">
+        <div class="floating-shape shape-1">🥞</div>
+        <div class="floating-shape shape-2">🍫</div>
+        <div class="floating-shape shape-3">🧀</div>
+        <div class="floating-shape shape-4">🥜</div>
+    </div>
+
+    <nav class="navbar glass">
+        <div class="logo">
+            <div class="logo-icon bounce">🥞</div>
+            <div class="logo-text">Martabak<span>Analyzer</span></div>
+            <div class="logo-badge">✨ PRO</div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Beranda</a>
+            <a href="analyzer.html" class="active"><i class="fas fa-chart-line"></i> Analyzer</a>
+            <a href="tentang.html"><i class="fas fa-info-circle"></i> Tentang</a>
+        </div>
+        <div class="nav-right">
+            <button id="darkModeToggle" class="dark-btn"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <div class="analyzer-container">
+        <!-- Kiri: Parameter -->
+        <div>
+            <!-- Section 1: Martabak -->
+            <div class="param-section">
+                <div class="section-header" data-section="martabak">
+                    <div class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Parameter Martabak</span>
+                    </div>
+                    <i class="fas fa-chevron-down section-toggle"></i>
+                </div>
+                <div class="section-content" id="section-martabak">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label><i class="fas fa-circle"></i> Jari-jari (cm)</label>
+                            <input type="number" id="radius" value="10" step="0.5">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-chart-line"></i> Densitas dasar (g/cm²)</label>
+                            <input type="number" id="rho0" value="1" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-chart-bar"></i> Pola Ketebalan</label>
+                            <select id="pattern">
+                                <option value="tepi">📈 Menebal ke tepi</option>
+                                <option value="tengah">📉 Menebal di tengah</option>
+                                <option value="asimetris">🌀 Asimetris</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-chart-simple"></i> Parameter (k)</label>
+                            <input type="number" id="param" value="0.02" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 2: Topping -->
+            <div class="param-section">
+                <div class="section-header" data-section="topping">
+                    <div class="section-title">
+                        <i class="fas fa-pizza-slice"></i>
+                        <span>Parameter Topping</span>
+                    </div>
+                    <i class="fas fa-chevron-down section-toggle"></i>
+                </div>
+                <div class="section-content" id="section-topping">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label><i class="fas fa-weight-hanging"></i> Densitas Topping (g/cm²)</label>
+                            <input type="number" id="toppingDensity" value="0.5" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-chart-pie"></i> Pola Distribusi</label>
+                            <select id="toppingPattern">
+                                <option value="merata">🍫 Merata</option>
+                                <option value="tepi">📈 Mengelompok di tepi</option>
+                                <option value="tengah">📉 Mengelompok di tengah</option>
+                                <option value="setengah">🧀 Setengah lingkaran</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-percent"></i> Luas Topping (%)</label>
+                            <div class="range-wrapper">
+                                <input type="range" id="toppingCoverage" min="0" max="100" value="60" step="5">
+                                <span id="coverageValue">60%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 3: Bahan Baku -->
+            <div class="param-section">
+                <div class="section-header" data-section="bahan">
+                    <div class="section-title">
+                        <i class="fas fa-flour"></i>
+                        <span>Bahan Baku (Opsional)</span>
+                    </div>
+                    <i class="fas fa-chevron-down section-toggle"></i>
+                </div>
+                <div class="section-content" id="section-bahan">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label><i class="fas fa-flour"></i> Tepung (gram)</label>
+                            <input type="number" id="bahanTepung" value="0" step="10" placeholder="Contoh: 250">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-egg"></i> Telur (butir)</label>
+                            <input type="number" id="bahanTelur" value="0" step="1" placeholder="Contoh: 2">
+                            <div class="small-note">1 butir ≈ 50 gram</div>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-cheese"></i> Mentega (gram)</label>
+                            <input type="number" id="bahanMentega" value="0" step="10" placeholder="Contoh: 50">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-tint"></i> Susu (ml)</label>
+                            <input type="number" id="bahanSusu" value="0" step="10" placeholder="Contoh: 100">
+                            <div class="small-note">1 ml ≈ 1.03 gram</div>
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fas fa-cube"></i> Gula (gram)</label>
+                            <input type="number" id="bahanGula" value="0" step="10" placeholder="Contoh: 50">
+                        </div>
+                        <div class="input-group">
+                            <button id="hitungDensitasBtn" class="btn-secondary" style="margin-top: 0.5rem;">
+                                <i class="fas fa-calculator"></i> Hitung Densitas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tombol Aksi -->
+            <div class="action-buttons-group">
+                <button id="hitungBtn" class="btn-primary"><i class="fas fa-calculator"></i> Hitung</button>
+                <button id="cameraBtn" class="btn-secondary"><i class="fas fa-camera"></i> Kamera</button>
+            </div>
+            <button id="detailPerhitunganBtn" class="btn-secondary" style="width: 100%; margin-bottom: 1rem;">
+                <i class="fas fa-chalkboard-user"></i> Lihat Detail Perhitungan
+            </button>
+            
+            <!-- Hasil Perhitungan -->
+            <div class="result-card">
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="label">Massa Martabak</span>
+                        <span class="value" id="massaMartabak">0</span>
+                        <span class="label" style="display: inline;"> gram</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Pusat Massa Martabak</span>
+                        <span class="value" id="pusatMassaMartabak">(0,0)</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Massa Topping</span>
+                        <span class="value" id="massaTopping">0</span>
+                        <span class="label" style="display: inline;"> gram</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Pusat Massa Topping</span>
+                        <span class="value" id="pusatMassaTopping">(0,0)</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">Luas Tertutup Topping</span>
+                        <span class="value" id="persentaseTopping">0</span>
+                        <span class="label" style="display: inline;"> %</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="label">Total Massa</span>
+                        <span class="value" id="massaTotal">0</span>
+                        <span class="label" style="display: inline;"> gram</span>
+                    </div>
+                    <div class="result-item highlight" style="grid-column: span 2;">
+                        <span class="label">Estimasi Biaya</span>
+                        <span class="value" id="biaya">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Kanan: Visualisasi -->
+        <div class="right-col">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-cube"></i>
+                    <h3>Visualisasi 3D</h3>
+                </div>
+                <canvas id="threeCanvas"></canvas>
+                <button id="resetView" class="control-btn">🎥 Reset Kamera</button>
+                <p class="visual-hint">Drag untuk memutar | Scroll untuk zoom</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Heatmap Ketebalan</h3>
+                </div>
+                <canvas id="heatmapCanvas" width="300" height="300" style="width:100%; max-width:300px; height:auto;"></canvas>
+                <div class="heatmap-legend">
+                    <span><i class="fas fa-circle" style="color:#3498db"></i> Tipis</span>
+                    <span><i class="fas fa-circle" style="color:#2ecc71"></i> Sedang</span>
+                    <span><i class="fas fa-circle" style="color:#e74c3c"></i> Tebal</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-pizza-slice"></i>
+                    <h3>Topping & AI</h3>
+                </div>
+                <div class="upload-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Upload Foto Martabak</p>
+                    <input type="file" id="photoUpload" accept="image/*">
+                    <div id="previewImage"></div>
+                    <button id="detectToppingBtn" class="btn-secondary" style="margin-top: 0.5rem;"><i class="fas fa-robot"></i> Deteksi Topping</button>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-ice-cream"></i> Pilih Topping Visual</label>
+                    <select id="toppingSelector">
+                        <option value="chocolate">🍫 Cokelat</option>
+                        <option value="cheese">🧀 Keju</option>
+                        <option value="peanuts">🥜 Kacang</option>
+                        <option value="condensed">🥛 Susu</option>
+                    </select>
+                </div>
+                <button id="pourToppingBtn" class="btn-topping"><i class="fas fa-spray-can"></i> Tuang Topping</button>
+                <div class="action-icons">
+                    <button id="exportPDFBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button id="generateQRBtn"><i class="fas fa-qrcode"></i> QR Code</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-trophy"></i>
+                    <h3>Leaderboard Terhemat</h3>
+                </div>
+                <div id="leaderboardList"></div>
+                <button id="clearLeaderboard" class="btn-clear"><i class="fas fa-trash-alt"></i> Hapus Data</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>© 2026 Martabak Analyzer Pro | Integral Lipat | Three.js | TensorFlow.js</p>
+        </div>
+    </footer>
+
+    <div id="toast"></div>
+    <div id="qrModal" class="qr-modal"><div class="qr-modal-content"><h3><i class="fas fa-qrcode"></i> QR Code</h3><div id="qrCodeContainer"></div><button onclick="closeQRModal()">Tutup</button></div></div>
+
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/" } }
+    </script>
+    <script type="module" src="script.js"></script>
+    <script>
+        // Collapsible sections
+        document.querySelectorAll('.section-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const toggle = header.querySelector('.section-toggle');
+                if (content.style.display === 'none') {
+                    content.style.display = 'block';
+                    toggle.classList.remove('collapsed');
+                } else {
+                    content.style.display = 'none';
+                    toggle.classList.add('collapsed');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

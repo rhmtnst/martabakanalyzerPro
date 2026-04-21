@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Deteksi Kamera | Martabak Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 28px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 8px; color: #333; }
+        .subtitle { color: #666; font-size: 0.85rem; margin-bottom: 20px; }
+        video, canvas { width: 100%; border-radius: 20px; margin: 10px 0; background: #000; }
+        canvas { display: none; }
+        button {
+            background: linear-gradient(135deg, #F39C12, #E67E22);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .btn-back { background: #95a5a6; }
+        .info {
+            background: #f0f0f0;
+            border-radius: 16px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        .result-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+        .result-item:last-child { border-bottom: none; }
+        .label { font-weight: 600; color: #555; }
+        .value { color: #F39C12; font-weight: bold; }
+        .loading { color: #888; text-align: center; padding: 10px; }
+        .instructions {
+            background: #e8f4f8;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 12px;
+            text-align: left;
+        }
+        .detected-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-cheese { background: #FFD700; color: #333; }
+        .badge-chocolate { background: #8B4513; color: white; }
+        .badge-peanuts { background: #CD853F; color: white; }
+        .badge-condensed { background: #FFFACD; color: #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Deteksi Martabak dengan Kamera</h1>
+        <p class="subtitle">Arahkan kamera ke martabak + koin (diameter 2cm)</p>
+        
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas"></canvas>
+        
+        <div>
+            <button id="captureBtn">📷 Ambil Foto & Deteksi</button>
+            <!-- Tambahkan di antara tombol yang sudah ada -->
+<button id="switchCameraBtn" class="btn-secondary" style="background: #3498db; margin-top: 0.5rem;">
+    <i class="fas fa-sync-alt"></i> Ganti Kamera
+</button>
+            <button id="backBtn" class="btn-back">← Kembali</button>
+        </div>
+        
+        <div class="info" id="resultInfo">
+            <div class="loading">⏳ Menunggu deteksi...</div>
+        </div>
+        
+        <div class="instructions">
+            <strong>📖 Panduan:</strong><br>
+            1. Letakkan martabak di permukaan datar<br>
+            2. Letakkan koin (diameter 2cm) di samping martabak<br>
+            3. Pastikan pencahayaan cukup<br>
+            4. Klik "Ambil Foto & Deteksi"<br>
+            5. Sistem akan mendeteksi jari-jari, jenis topping, dan pola distribusi
+        </div>
+        <p style="font-size: 11px; color: #888; margin-top: 12px;">
+            ⚠️ Catatan: Kamera tidak dapat mengukur ketebalan martabak. Ketebalan dihitung dari parameter input.
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+    <script src="kamera.js"></script>
+</body>
+</html>
